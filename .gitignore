@@ -1,0 +1,28 @@
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器 / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 备份与临时文件
+*.bak
+*.tmp
+*.old
+_*.py
+_*.js
+_*.png
+*.log
+
+# Node（如果将来加工具链）
+node_modules/
+npm-debug.log*
+
+# Python（如果将来加脚本）
+__pycache__/
+*.pyc
