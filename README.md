@@ -73,7 +73,7 @@ python -m http.server 8000
 # 然后访问 http://localhost:8000/
 ```
 
-Windows 用户可直接双击 `启动本地服务.bat`。
+Windows 用户可在仓库根目录执行 `py -m http.server 8000`（功能同上）。
 
 ### 方式三：GitHub Pages（在线演示）
 本仓库已配置 GitHub Actions，**推送到 main 分支即自动部署**。在仓库 Settings → Pages 中把 Source 设为 GitHub Actions 即可。
