@@ -1,0 +1,26 @@
+# Static checks for the single-file app. There is no build step; this catches
+# the failure modes that would otherwise only show up in a browser: the inline
+# script stops parsing, difficulty data drifts outside the filter range, the
+# page starts depending on a file that is not in the repo, or an unguarded
+# localStorage call breaks the page in private mode.
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Static checks
+        run: node tools/check.mjs

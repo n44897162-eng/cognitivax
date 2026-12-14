@@ -3886,7 +3886,10 @@ function importData(e){
 }
 function resetAll(){
   if(!confirm('确定清空所有免疫数据吗？此操作不可撤销。'))return;
-  localStorage.removeItem(KEY);S=load();save();
+  // localStorage.removeItem throws in private mode / on an opaque origin; the
+  // reset must still work there (it just falls back to in-memory defaults).
+  try{localStorage.removeItem(KEY);}catch(e){}
+  S=load();save();
   renderDash();renderReport();renderAtlas();toast('数据已清空');
 }
 function shareCard(){
