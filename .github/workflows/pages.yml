@@ -26,6 +26,12 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./
+          # 站点只需 index.html 与 .nojekyll；文档类文件与页面无关，不必公开发布
+          exclude: |
+            README.md
+            LICENSE
+            .gitattributes
+            .gitignore
 
   deploy:
     environment:

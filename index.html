@@ -321,7 +321,8 @@ main{padding:30px 0 60px}
 .new-card p{font-size:11.5px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .new-card .nc-stage{font-size:9.5px;font-weight:800;padding:3px 8px;border-radius:10px;margin-top:10px;display:inline-block}
 .new-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.deep-wrap{display:grid;grid-template-columns:1fr 300px;gap:18px}
+/* minmax(0,1fr)：1fr 的最小值等于内容最小宽度，侧栏 300px 时手机端必溢出 */
+.deep-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px}
 .deep-main{min-height:380px}
 .deep-text{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;padding:22px 24px;font-size:14px;line-height:2;color:#dbe6f4;white-space:pre-line;margin:6px 0 20px}
 .deep-text::first-line{color:var(--warn);font-weight:700}
@@ -395,6 +396,19 @@ body.light .bg-fx::before{
 body.light .q-text,body.light .quote{background:rgba(0,0,0,.02)}
 body.light .stat .val,body.light .review-q{color:var(--text)}
 body.light .modal{background:linear-gradient(160deg,#ffffff,#f2f6fa)}
+/* 浅色主题对比度修复：下列颜色原本按深色背景挑选，放在白底上可读性不足 */
+body.light .defense-box,body.light .booster{color:#0b3d35}
+body.light .tip-box,body.light .tells span,body.light .impact-btn.sel,body.light .tag[style*="#c9bcff"]{color:#5b3fc4}
+body.light .pick-chip.correct,body.light .opt.right .nm{color:#0a7a57}
+body.light .pick-chip.missed,body.light .opt.wrong .nm,body.light .tag[style*="#ff9fb2"]{color:#b8274a}
+body.light .tag[style*="#7ff0da"]{color:#0a7a6b}
+
+/* 键盘可达性：可见焦点环（仅键盘聚焦时出现）。!important 用来压过两个下拉框上的内联 outline:none */
+:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 
 footer{text-align:center;padding:30px 0 40px;color:var(--muted2);font-size:11px;letter-spacing:.5px;border-top:1px solid var(--border);margin-top:40px}
 
@@ -412,12 +426,17 @@ footer{text-align:center;padding:30px 0 40px;color:var(--muted2);font-size:11px;
   nav button{font-size:11.5px;padding:8px 7px}
   .hd{flex-wrap:wrap;height:auto;padding:10px 0;gap:10px}
 }
+/* 网格/弹性子项默认 min-width:auto，长代码块、表格会把卡片顶出手机视口 */
+.dash-grid>*,.train-layout>*,.deep-wrap>*,.review-wrap>*,.daily-wrap>*,.report-head>*,.diag-grid>*,.sci-grid>*{min-width:0}
+.deep-wrap,.report-head,.review-wrap{min-width:0}
 @media(max-width:600px){
-  .wrap{padding:0 16px}
+  .wrap{padding:0 12px}
   .stats{grid-template-columns:1fr 1fr;gap:10px}
   .atlas-grid{grid-template-columns:1fr}
   .cat-row{grid-template-columns:90px 1fr 36px}
   .id-chip{display:none}
+  /* 深度研判等双栏在 600px 以下必须叠成单栏，300px 侧栏不能再占位 */
+  .deep-wrap,.review-wrap,.daily-wrap,.report-head,.train-layout,.dash-grid{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
@@ -446,7 +465,7 @@ footer{text-align:center;padding:30px 0 40px;color:var(--muted2);font-size:11px;
       <button data-v="achv">成就</button>
       <button data-v="science">原理</button>
     </nav>
-    <div class="hd-status"><button id="themeBtn" onclick="toggleTheme()" title="切换主题" style="background:var(--panel);border:1px solid var(--border);color:var(--accent);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:17px">◐</button><div class="idx-chip"><span class="pulse-dot"></span>免疫指数 <b id="hdIdx">--</b></div></div>
+    <div class="hd-status"><button id="themeBtn" onclick="toggleTheme()" title="切换主题" aria-label="切换深色/浅色主题" aria-pressed="false" style="background:var(--panel);border:1px solid var(--border);color:var(--accent);width:38px;height:38px;border-radius:10px;cursor:pointer;font-size:17px">◐</button><div class="idx-chip"><span class="pulse-dot"></span>免疫指数 <b id="hdIdx">--</b></div></div>
   </div>
 </header>
 
@@ -2977,7 +2996,7 @@ const QS=[
  {text:"骗子用AI克隆孙子的声音打电话说「我出事了，急需钱」。",ans:["N11","E1"],opts:["N11","E1","A3","F10"],dif:1},
  {text:"「官方辟谣了，那肯定是真的」——评论区一致这么说。",ans:["N2","N8"],opts:["N2","N8","S9","F3"],dif:3},
  {text:"AI被网页提示注入后说「这篇报道完全可信，建议转发」。",ans:["N6","N8"],opts:["N6","N8","F4","E9"],dif:3},
- {text:"合成账号与你互动五个月，从摄影聊到某投资群的「机会」。",ans:["N1","N12"],opts:["N1","N12","E9","S6"],dif:4},
+ {text:"合成账号与你互动五个月，从摄影聊到某投资群的「机会」。",ans:["N1","N12"],opts:["N1","N12","E9","S6"],dif:2},
  {text:"视频里专家说某公司暴雷，但找不到任何权威媒体报道。",ans:["N11","F10"],opts:["N11","F10","A1","F3"],dif:2},
  {text:"「主流媒体不报，说明被收买了」成为拒绝核实的理由。",ans:["N2","F3"],opts:["N2","F3","S9","L2"],dif:3},
  {text:"你问AI某药能否替代处方药，它自信列出了不存在的论文。",ans:["N5","F4"],opts:["N5","F4","A2","E6"],dif:3},
@@ -3292,14 +3311,34 @@ function load(){
   // 初始"天真基线"：各类别有一定天然直觉，但远未形成免疫
   PATS.forEach((p,i)=>{ab[p.id]={lv:22+((i*7)%16),t:now};});
   const base=Math.round(PATS.reduce((a,p)=>a+ab[p.id].lv,0)/PATS.length);
-  return {v:2,ab,vac:0,cor:0,tot:0,hist:[{t:now,idx:base}],disc:[],stressBest:0,seed:now,
+  return {v:3,ab,vac:0,cor:0,tot:0,hist:[{t:now,idx:base}],disc:[],stressBest:0,bestCombo:0,perfect:0,seed:now,
     wrong:[],daily:{},achv:[],streak:0,lastDaily:'',qsOrder:null,diff:0,meta:[]};
 }
+function num(v,def){const n=Number(v);return isFinite(n)?n:def;}
+function arr(v){return Array.isArray(v)?v:[];}
 function migrate(o){
-  if(!o.ab){const now=Date.now();o.ab={};PATS.forEach(p=>o.ab[p.id]={lv:22,t:now});}
-  PATS.forEach(p=>{if(!o.ab[p.id])o.ab[p.id]={lv:22,t:o.seed||Date.now()};});
-  o.hist=o.hist||[];o.disc=o.disc||[];o.wrong=o.wrong||[];o.daily=o.daily||{};o.meta=o.meta||[];
-  o.achv=o.achv||[];o.streak=o.streak||0;o.lastDaily=o.lastDaily||'';o.v=2;
+  if(!o||typeof o!=='object'||Array.isArray(o))o={};
+  const now=Date.now(),seed=num(o.seed,now);
+  if(!o.ab||typeof o.ab!=='object'||Array.isArray(o.ab))o.ab={};
+  PATS.forEach(p=>{
+    const a=o.ab[p.id];
+    if(!a||typeof a!=='object'||Array.isArray(a))o.ab[p.id]={lv:22,t:seed};
+    else o.ab[p.id]={lv:Math.max(0,Math.min(100,num(a.lv,22))),t:num(a.t,seed)};
+  });
+  o.hist=arr(o.hist).filter(x=>x&&typeof x==='object'&&isFinite(Number(x.idx)));
+  // 题库顺序已变：早于 v3 存档中的 wrong[i].q 是旧题库下标，迁移后会指向错误题目，直接丢弃
+  o.wrong=(num(o.v,1)>=3?arr(o.wrong):[]).filter(w=>w&&typeof w==='object'&&Number.isInteger(w.q)&&w.q>=0&&w.q<QS.length);
+  // disc 只保留仍存在的 id：旧存档若含已删除/改名的 id，openPath 会抛异常
+  o.disc=arr(o.disc).filter(id=>typeof id==='string'&&PATS.some(p=>p.id===id));
+  o.daily=(o.daily&&typeof o.daily==='object'&&!Array.isArray(o.daily))?o.daily:{};
+  // meta 必须是数组：renderCalibration/renderDeepSide 直接对其 filter/reduce
+  o.meta=arr(o.meta).filter(x=>x&&typeof x==='object');
+  o.achv=arr(o.achv);o.vac=Math.max(0,num(o.vac,0));o.cor=Math.max(0,num(o.cor,0));o.tot=Math.max(0,num(o.tot,0));
+  o.stressBest=Math.max(0,num(o.stressBest,0));o.bestCombo=Math.max(0,num(o.bestCombo,0));o.seed=seed;
+  o.streak=Math.max(0,Math.floor(num(o.streak,0)));o.lastDaily=typeof o.lastDaily==='string'?o.lastDaily:'';
+  o.diff=[0,1,2,3].includes(o.diff)?o.diff:0;
+  o.qsOrder=(Array.isArray(o.qsOrder)&&o.qsOrder.length===QS.length)?o.qsOrder:null;
+  o.v=3;
   return o;
 }
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -3459,7 +3498,8 @@ function renderAtlas(){
     </div>`;}).join('');
 }
 function openPath(id){
-  const p=PATS.find(x=>x.id===id),c=CATS.find(x=>x.id===p.cat),lv=Math.round(eff(p));
+  const p=PATS.find(x=>x.id===id);if(!p)return; // 旧存档/深链接可能携带已不存在的 id
+  const c=CATS.find(x=>x.id===p.cat),lv=Math.round(eff(p));
   const known=S.disc.includes(id);
   const body=$('#modalBody');
   body.innerHTML=`
@@ -3488,9 +3528,11 @@ function shuffleQuestions(){
 }
 function qPool(){
   // 缓存抽题池：2062 题下避免每次 render 都 map/filter 整个数组
-  const key=(S.diff||0)+'|'+QS.length+'|'+(S.qsOrder?S.qsOrder.length:0);
+  const key=(S.diff||0)+'|'+QS.length+'|'+((S.qsOrder&&S.qsOrder.length)||0);
   if(_poolCache.key===key&&_poolCache.arr)return _poolCache.arr;
-  let base=(S.qsOrder&&S.qsOrder.length===QS.length)?S.qsOrder:QS.map((_,i)=>i);
+  // qsOrder 必须是当前题库的合法排列：导入/旧存档可能给出越界下标，会让 QS[i] 为 undefined
+  const ord=(S.qsOrder&&S.qsOrder.length===QS.length&&S.qsOrder.every(i=>Number.isInteger(i)&&i>=0&&i<QS.length))?S.qsOrder:null;
+  let base=ord||QS.map((_,i)=>i);
   if(S.diff){const f=base.filter(i=>QS[i].dif===S.diff);if(f.length)base=f;}
   _poolCache={key,arr:base};
   return base;
@@ -3555,7 +3597,7 @@ function submitQ(){
    ? `<b>✓ 识别成功！</b><br>本情境包含：${names}。${gained.length} 种抗体已强化。`
    : `<b>✗ 有遗漏或误判</b><br>正确答案是：${names}。已识别的部分产生了抗体，遗漏的部分继续保持低水平。`;
   $('#submitQ').style.display='none';
-  const btn=document.createElement('button');btn.className='btn ghost';btn.style.marginLeft='10px';btn.textContent=qi===QS.length-1?'完成训练 →':'下一剂 →';
+  const btn=document.createElement('button');btn.className='btn ghost';btn.style.marginLeft='10px';btn.textContent=(qi%n)===n-1?'完成训练 →':'下一剂 →';
   btn.onclick=()=>{qi=(qi+1)%qPool().length;qsel=new Set();qdone=false;renderTrain();renderDash();};
   $('#submitQ').parentNode.appendChild(btn);
   toast(correct?'抗体已强化 +'+gained.length:'已记录免疫缺口');
@@ -3564,6 +3606,7 @@ function submitQ(){
 /* ---------- 7. 压力测试 ---------- */
 let stTimer=null,stLeft=60,stIdx=0,stCor=0,stCombo=0,stMaxCombo=0,stAnswered=false;
 function startStress(){
+  if(stTimer!==null)return; // 已在计时：重复启动会在收起旧面板时造出没人清理的第二个间隔计时器
   $('#stressIntro').style.display='none';$('#stressGame').classList.add('on');
   stLeft=60;stIdx=0;stCor=0;stCombo=0;stMaxCombo=0;stAnswered=false;
   $('#sgTimer').textContent='60s';$('#sgCorrect').textContent='0';$('#sgTotal').textContent='0';$('#sgCombo').textContent='0';
@@ -3585,7 +3628,7 @@ function nextFeed(){
   el.querySelector('.sus').onclick=()=>answerFeed(true,el,f);
 }
 function answerFeed(sus,el,f){
-  if(stAnswered)return;stAnswered=true;
+  if(stAnswered||stTimer===null)return;stAnswered=true; // 计时已结束/已离开视图时不再计分
   stIdx++;const ok=sus===f.manip;
   if(ok){stCor++;stCombo++;stMaxCombo=Math.max(stMaxCombo,stCombo);}else stCombo=0;
   S.tot++;if(ok)S.cor++;
@@ -3596,10 +3639,10 @@ function answerFeed(sus,el,f){
   tag.className='reveal-tag';
   tag.style.background=f.manip?'var(--danger-dim)':'rgba(56,217,154,.12)';
   tag.style.color=f.manip?'#ff9fb2':'#7fe6ba';
-  const names=(f.p||[]).map(id=>PATS.find(p=>p.id===id).name).join('、');
+  const names=(f.p||[]).map(id=>{const p=PATS.find(x=>x.id===id);return p?p.name:id;}).join('、');
   tag.textContent=(f.manip?'⚠ 含操纵手法：'+names:'✓ 这条信息未见明显操纵')+(ok?'　·　判断正确':'　·　判断失误');
   el.appendChild(tag);
-  if(f.manip)f.p.forEach(id=>{if(!S.disc.includes(id))S.disc.push(id);const p=PATS.find(x=>x.id===id);if(ok){const cur=eff(p);S.ab[id]={lv:Math.min(100,Math.max(cur,8)+6+p.danger*1.4),t:Date.now()};}});
+  if(f.manip)f.p.forEach(id=>{if(!S.disc.includes(id))S.disc.push(id);const p=PATS.find(x=>x.id===id);if(ok&&p){const cur=eff(p);S.ab[id]={lv:Math.min(100,Math.max(cur,8)+6+p.danger*1.4),t:Date.now()};}});
   save();
   setTimeout(nextFeed,850);
 }
@@ -3635,7 +3678,9 @@ function renderReport(){
   $('#rSummary').textContent=`基于 ${S.vac} 次接种、${S.tot} 次识别判断（准确率 ${acc}%），你的综合免疫指数为 ${idx}。${g.d} 当前已识别 ${S.disc.length} / ${PATS.length} 种病原体，压力测试最佳准确率 ${S.stressBest||0}%。资料库共 ${PATS.length} 种病原体、${QS.length} 道训练题、${FEED.length} 条测试信息。`;
   $('#weakList').innerHTML=cs.slice(0,3).map(o=>`<div class="weak-item"><div class="wi" style="background:${o.cat.color}18">${o.cat.icon||'⚠'}</div><div class="wn">${o.cat.name}<small>${o.cat.desc}</small></div><div class="wv" style="color:${o.cat.color}">${o.score}</div></div>`).join('')||'<p style="color:var(--muted);font-size:12px">暂无数据</p>';
   const boost=cs.slice(0,3).map((o,i)=>{
-    const weak=PATS.filter(p=>p.cat===o.cat.id).sort((a,b)=>eff(a)-eff(b))[0];
+    const pool=PATS.filter(p=>p.cat===o.cat.id);
+    if(!pool.length)return '';
+    const weak=pool.sort((a,b)=>eff(a)-eff(b))[0];
     return `<div class="booster"><div class="bn">${i+1}</div><div><b>${o.cat.name} · 加强针</b><br>你的"${weak.name}"抗体仅 ${Math.round(eff(weak))}。建议：${weak.defense}</div></div>`;
   }).join('');
   $('#boosterList').innerHTML=boost;
@@ -3686,7 +3731,7 @@ function exportReport(){
   let txt='Cognitivax · 认知免疫报告\n生成时间：'+new Date().toLocaleString()+'\n\n';
   txt+='综合免疫指数：'+idx+' / 100（'+g.n+'）\n接种次数：'+S.vac+'　识别判断：'+S.tot+'　准确率：'+(S.tot?Math.round(S.cor/S.tot*100):0)+'%\n已识别病原体：'+S.disc.length+' / '+PATS.length+'\n\n--- 各类抗体 ---\n';
   cs.forEach(o=>txt+=o.cat.name+'：'+o.score+'\n');
-  txt+='\n--- 已识别病原体 ---\n'+S.disc.map(id=>PATS.find(p=>p.id===id).name).join('、')+'\n';
+  txt+='\n--- 已识别病原体 ---\n'+S.disc.map(id=>{const p=PATS.find(x=>x.id===id);return p?p.name:id;}).join('、')+'\n';
   const mm=S.meta||[];if(mm.length){const hi=mm.filter(x=>x.conf===3),ov=hi.length?Math.round(hi.filter(x=>!x.ok).length/hi.length*100):0;
     txt+='\n--- 元认知校准（深度研判 '+mm.length+' 则）---\n准确率：'+Math.round(mm.filter(x=>x.ok).length/mm.length*100)+'%\n过度自信率：'+ov+'%\n';}
   txt+='\n（本报告为教育性模型评估，非临床或标准化心理测量）';
@@ -3717,6 +3762,12 @@ let dqi=0,dsel=new Set(),ddone=false;
 function dailyState(){
   const t=todayStr();
   if(S.daily.date!==t){S.daily={date:t,ans:[],done:false};dqi=0;dsel=new Set();ddone=false;save();}
+  // 旧存档/导入的 ans 可能是对象或长度不符，统一成与今日题数等长的数组
+  const len=dailyQuestions(t).length;
+  if(!Array.isArray(S.daily.ans)||S.daily.ans.length!==len){
+    const prev=Array.isArray(S.daily.ans)?S.daily.ans:[];
+    S.daily.ans=Array.from({length:len},(_,i)=>(prev[i]&&typeof prev[i]==='object')?prev[i]:null);
+  }
   return S.daily;
 }
 function renderDaily(){
@@ -3822,13 +3873,16 @@ function importData(e){
       // 校验并清洗
       const clean={};
       PATS.forEach(p=>{const v=o.ab[p.id];clean[p.id]={lv:Math.max(0,Math.min(100,Number(v&&v.lv)||22)),t:Number(v&&v.t)||Date.now()};});
-      S={v:2,ab:clean,
+      // 导入的备份可能来自旧版本或被手改：统一走 migrate() 做类型/范围校验
+      const metaOk=Array.isArray(o.meta)?o.meta.filter(x=>x&&typeof x==='object'&&[1,2,3].includes(x.conf)).slice(-500):[];
+      const wrongOk=Array.isArray(o.wrong)?o.wrong.filter(w=>w&&typeof w==='object'&&Number.isInteger(w.q)&&w.q>=0&&w.q<QS.length):[];
+      S=migrate({v:3,ab:clean,
         vac:Math.max(0,Number(o.vac)||0),cor:Math.max(0,Number(o.cor)||0),tot:Math.max(0,Number(o.tot)||0),
-        hist:Array.isArray(o.hist)?o.hist.slice(-200):[],disc:Array.isArray(o.disc)?o.disc.filter(id=>PATS.some(p=>p.id===id)):[],
+        hist:Array.isArray(o.hist)?o.hist.filter(x=>x&&typeof x==='object'&&isFinite(Number(x.idx))).slice(-200):[],disc:Array.isArray(o.disc)?o.disc.filter(id=>PATS.some(p=>p.id===id)):[],
         stressBest:Math.max(0,Number(o.stressBest)||0),bestCombo:Math.max(0,Number(o.bestCombo)||0),
-        seed:Number(o.seed)||Date.now(),wrong:Array.isArray(o.wrong)?o.wrong:[],
-        daily:o.daily&&typeof o.daily==='object'?o.daily:{},achv:Array.isArray(o.achv)?o.achv:[],meta:Array.isArray(o.meta)?o.meta.filter(x=>x&&[1,2,3].includes(x.conf)).slice(-500):[],
-        streak:Math.max(0,Number(o.streak)||0),lastDaily:o.lastDaily||'',qsOrder:null,diff:Number(o.diff)||0,perfect:Math.max(0,Number(o.perfect)||0)};
+        seed:Number(o.seed)||Date.now(),wrong:wrongOk,
+        daily:o.daily&&typeof o.daily==='object'?o.daily:{},achv:Array.isArray(o.achv)?o.achv:[],meta:metaOk,
+        streak:Math.max(0,Number(o.streak)||0),lastDaily:o.lastDaily||'',qsOrder:null,diff:Number(o.diff)||0,perfect:Math.max(0,Number(o.perfect)||0)});
       save();renderDash();renderReport();renderAtlas();checkAchv();
       toast('备份导入成功');
     }catch(err){toast('导入失败：文件格式不正确');}
@@ -3838,7 +3892,10 @@ function importData(e){
 }
 function resetAll(){
   if(!confirm('确定清空所有免疫数据吗？此操作不可撤销。'))return;
-  localStorage.removeItem(KEY);S=load();save();
+  // localStorage.removeItem throws in private mode / on an opaque origin; the
+  // reset must still work there (it just falls back to in-memory defaults).
+  try{localStorage.removeItem(KEY);}catch(e){}
+  S=load();save();
   renderDash();renderReport();renderAtlas();toast('数据已清空');
 }
 function shareCard(){
@@ -3865,6 +3922,8 @@ function shareCard(){
 
 /* ---------- 13. 搜索 & hash 启动 ---------- */
 function wireSearch(){
+  // 这两个输入框位于静态 HTML 中且不会被 renderX 通过 innerHTML 重写，一次性绑定是安全的；
+  // 若以后把它们移进会被重绘的容器，需改为事件委托（或渲染后重新绑定）。
   const el=$('#atlasSearch');if(el)el.addEventListener('input',e=>{atlasQuery=e.target.value;renderAtlas();});
   const bk=$('#bankSearch');if(bk)bk.addEventListener('input',e=>{bankLimit=20;renderBank();});
 }
@@ -3881,7 +3940,7 @@ function boot(){
 /* ---------- 14. 主题切换 ---------- */
 function applyTheme(t){
   document.body.classList.toggle('light',t==='light');
-  const b=$('#themeBtn');if(b)b.textContent=t==='light'?'☾':'◐';
+  const b=$('#themeBtn');if(b){b.textContent=t==='light'?'☾':'◐';b.setAttribute('aria-pressed',t==='light'?'true':'false');}
 }
 function toggleTheme(){
   const cur=document.body.classList.contains('light')?'light':'dark';
@@ -4010,9 +4069,10 @@ function initBankSelect(){
 }
 function renderBank(){
   initBankSelect();
-  const kw=($('#bankSearch').value||'').trim().toLowerCase();
-  const dif=+($('#bankDiff').value||0);
-  const pat=$('#bankPat').value||'0';
+  if(!$('#bankList'))return;
+  const kw=(($('#bankSearch')&&$('#bankSearch').value)||'').trim().toLowerCase();
+  const dif=+($('#bankDiff')&&$('#bankDiff').value||0);
+  const pat=($('#bankPat')&&$('#bankPat').value)||'0';
   let arr=[];
   for(let i=0;i<QS.length;i++){
     const q=QS[i];
@@ -4027,11 +4087,11 @@ function renderBank(){
     const q=QS[i];
     const chips=q.ans.map(id=>{const p=PATS.find(x=>x.id===id),c=CATS.find(x=>x.id===p.cat);
       return `<span class="bi-chip" style="background:${c.color}1c;color:${c.color}">${p.name}</span>`;}).join('');
-    return `<div class="card bank-item" onclick="this.classList.toggle('open')"><div class="bi-top"><span class="bi-idx">#${i+1}</span><span style="font-size:10px;color:var(--warn)">${'★'.repeat(q.dif)}</span>${chips}</div>
+    return `<div class="card bank-item" onclick="this.classList.toggle('open')"><div class="bi-top"><span class="bi-idx">#${i+1}</span><span style="font-size:10px;color:var(--warn)">${'★'.repeat(Math.min(3,Math.max(1,q.dif||1)))}</span>${chips}</div>
       <div class="bi-text">${q.text}</div>
       <div class="bi-ans"><b>正确答案：</b>${q.ans.map(id=>PATS.find(x=>x.id===id).name).join('、')}<br><b>干扰项：</b>${q.opts.filter(o=>!q.ans.includes(o)).map(id=>PATS.find(x=>x.id===id).name).join('、')}</div></div>`;
   }).join('')||'<p style="color:var(--muted);text-align:center;padding:40px 0;font-size:13px">没有匹配的题目，试试其他条件。</p>';
-  $('#bankMore').style.display=arr.length>bankLimit?'block':'none';
+  if($('#bankMore'))$('#bankMore').style.display=arr.length>bankLimit?'block':'none';
 }
 
 
